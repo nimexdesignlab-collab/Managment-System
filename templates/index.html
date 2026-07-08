@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NannyCare Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --violet:#7C3AED;--indigo:#4F46E5;--bg:#F6F7FB;--card:rgba(255,255,255,.86);--text:#101828;--muted:#667085;
+      --border:rgba(15,23,42,.10);--shadow:0 18px 50px rgba(16,24,40,.10);--good:#16A34A;--bad:#DC2626;--warn:#D97706;--info:#2563EB;
+      --glass:blur(18px);--sidebar:linear-gradient(160deg,#7C3AED 0%,#4F46E5 100%);
+    }
+    [data-theme="dark"]{--bg:#0B1020;--card:rgba(17,24,39,.78);--text:#F8FAFC;--muted:#A3AAB8;--border:rgba(255,255,255,.12);--shadow:0 18px 50px rgba(0,0,0,.35)}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui;background:radial-gradient(circle at top left,rgba(124,58,237,.14),transparent 34%),var(--bg);color:var(--text)}
+    h1,h2,h3,.brand{font-family:Sora,Inter,sans-serif}.mono{font-family:"JetBrains Mono",monospace}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .hidden{display:none!important}.app{min-height:100vh;display:flex}.sidebar{width:280px;background:var(--sidebar);color:#fff;padding:22px;position:fixed;height:100vh;left:0;top:0;z-index:10;box-shadow:18px 0 55px rgba(79,70,229,.25)}
+    .brand{display:flex;gap:12px;align-items:center;font-size:22px;font-weight:800;margin-bottom:28px}.logo{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+    .nav{display:flex;flex-direction:column;gap:8px}.nav button{border:0;background:transparent;color:#EEF2FF;border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:11px;text-align:left;font-weight:700}
+    .nav button.active,.nav button:hover{background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+    .side-footer{position:absolute;bottom:22px;left:22px;right:22px}.userbox{padding:14px;border-radius:18px;background:rgba(255,255,255,.13);font-size:13px}.logout{width:100%;margin-top:10px;background:#fff;color:var(--indigo);border:0;border-radius:14px;padding:11px;font-weight:800}
+    .main{margin-left:280px;width:calc(100% - 280px);padding:24px}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
+    .title h1{font-size:28px;margin:0 0 4px}.title p{margin:0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{border:0;border-radius:14px;padding:11px 14px;font-weight:800;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;box-shadow:0 10px 25px rgba(79,70,229,.22)}
+    .btn.secondary{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}.btn.danger{background:linear-gradient(135deg,#EF4444,#DC2626)}
+    .btn.small{padding:8px 10px;border-radius:12px;font-size:13px}.iconbtn{width:40px;height:40px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);display:grid;place-items:center}
+    .grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}.card{background:var(--card);backdrop-filter:var(--glass);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:18px}
+    .stat{position:relative;overflow:hidden}.stat:after{content:"";position:absolute;right:-20px;top:-20px;width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(79,70,229,.07))}
+    .stat .label{color:var(--muted);font-weight:700;font-size:13px}.stat .value{font-family:Sora;font-weight:800;font-size:30px;margin-top:8px}.stat i{color:var(--violet)}
+    .dash2{grid-template-columns:1.3fr .9fr .9fr}.dash3{grid-template-columns:1fr 1fr;margin-top:16px}.card h3{margin:0 0 14px;font-size:17px}
+    .list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px}.listitem{padding:12px;border:1px solid var(--border);border-radius:16px;display:flex;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;background:rgba(124,58,237,.10);color:var(--violet)}
+    .pill.good{background:rgba(22,163,74,.12);color:var(--good)}.pill.bad{background:rgba(220,38,38,.12);color:var(--bad)}.pill.warn{background:rgba(217,119,6,.12);color:var(--warn)}.pill.info{background:rgba(37,99,235,.12);color:var(--info)}
+    .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}.filters{display:flex;gap:10px;flex-wrap:wrap}.field{position:relative}.field i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:17px}.input,.select,textarea{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:11px 12px;outline:none}textarea{min-height:90px;resize:vertical}.field .input{padding-left:38px}.select{min-width:160px}
+    .tablewrap{overflow:auto;border:1px solid var(--border);border-radius:20px;background:var(--card)}table{width:100%;border-collapse:collapse;min-width:980px}th,td{padding:14px;border-bottom:1px solid var(--border);text-align:left;font-size:14px;vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:rgba(124,58,237,.05)}td img.avatar{width:42px;height:42px;object-fit:cover;border-radius:14px;border:1px solid var(--border)}
+    .actions{display:flex;gap:7px;flex-wrap:wrap}.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px}.pager button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:9px 12px;font-weight:800}
+    .login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:var(--bg)}.login-left{position:relative;overflow:hidden;background:linear-gradient(145deg,#7C3AED,#4F46E5);color:#fff;padding:54px;display:flex;flex-direction:column;justify-content:space-between}.login-left:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.25),transparent 28%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.16),transparent 30%)}.login-left>*{position:relative}.hero h1{font-size:48px;line-height:1.02;margin:0 0 18px}.hero p{font-size:18px;opacity:.9;max-width:560px}.illustration{height:310px;border-radius:34px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);display:grid;place-items:center;box-shadow:0 25px 80px rgba(0,0,0,.18)}
+    .login-right{display:grid;place-items:center;padding:30px}.login-card{width:min(460px,100%);background:var(--card);border:1px solid var(--border);border-radius:30px;box-shadow:var(--shadow);padding:30px}.login-card h2{font-size:30px;margin:0 0 8px}.login-card p{color:var(--muted);margin:0 0 22px}.login-card label,.formgrid label{font-size:13px;font-weight:800;color:var(--muted);display:block;margin-bottom:7px}.login-card .input{margin-bottom:14px}.cred{background:rgba(124,58,237,.08);border:1px solid var(--border);padding:12px;border-radius:16px;margin-top:14px;color:var(--muted);font-size:13px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.58);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modal-backdrop.show{display:flex}.modal{width:min(980px,100%);max-height:92vh;overflow:auto;background:var(--card);backdrop-filter:blur(22px);border:1px solid var(--border);border-radius:28px;box-shadow:0 30px 100px rgba(0,0,0,.35);padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h2{margin:0}.close{border:0;background:transparent;color:var(--text)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.formgrid .span2{grid-column:1/-1}.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail{padding:12px;border:1px solid var(--border);border-radius:16px}.detail b{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:80;background:var(--text);color:var(--bg);padding:13px 15px;border-radius:16px;box-shadow:var(--shadow);display:none}.toast.show{display:block}
+    @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.dash2,.dash3{grid-template-columns:1fr}.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.mobile-menu{display:grid!important}.login{grid-template-columns:1fr}.login-left{display:none}}
+    @media(max-width:680px){.main{padding:16px}.stats{grid-template-columns:1fr}.formgrid,.detailgrid{grid-template-columns:1fr}.hero h1{font-size:34px}.topbar{align-items:flex-start}.title h1{font-size:23px}}
+    .mobile-menu{display:none}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login">
+    <div class="login-left">
+      <div class="brand"><span class="logo"><i data-lucide="sparkles"></i></span>NannyCare Pro</div>
+      <div class="hero">
+        <h1>Premium AI-ready nanny agency management.</h1>
+        <p>Manage nannies, families, assignments, documents, reports and communication from one polished command center.</p>
+      </div>
+      <div class="illustration">
+        <svg width="360" height="250" viewBox="0 0 360 250" fill="none" aria-label="NannyCare Pro illustration">
+          <rect x="34" y="42" width="292" height="166" rx="28" fill="white" fill-opacity=".16" stroke="white" stroke-opacity=".24"/>
+          <circle cx="130" cy="112" r="42" fill="white" fill-opacity=".90"/>
+          <circle cx="130" cy="100" r="17" fill="#7C3AED"/>
+          <path d="M95 157c12-26 58-26 70 0" stroke="#7C3AED" stroke-width="14" stroke-linecap="round"/>
+          <rect x="190" y="82" width="86" height="16" rx="8" fill="white" fill-opacity=".85"/>
+          <rect x="190" y="112" width="116" height="16" rx="8" fill="white" fill-opacity=".65"/>
+          <rect x="190" y="142" width="72" height="16" rx="8" fill="white" fill-opacity=".65"/>
+          <path d="M66 64l22 22M294 184l25 25M298 52l-22 26" stroke="white" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="mono">Secure • Responsive • Supabase powered</div>
+    </div>
+    <div class="login-right">
+      <form id="loginForm" class="login-card">
+        <div class="brand" style="color:var(--text);margin-bottom:18px"><span class="logo" style="background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff"><i data-lucide="heart-handshake"></i></span>NannyCare Pro</div>
+        <h2>Welcome back</h2>
+        <p>Sign in to manage agency operations.</p>
+        <label>Email</label>
+        <input id="loginEmail" class="input" type="email" value="admin@elitenannycare.com" required />
+        <label>Password</label>
+        <input id="loginPassword" class="input" type="password" value="password123" required />
+        <button class="btn" style="width:100%;justify-content:center" type="submit"><i data-lucide="log-in"></i> Sign In</button>
+        <div class="cred">
+          Mock credentials:<br>
+          <b>Email:</b> admin@elitenannycare.com<br>
+          <b>Password:</b> password123
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="appScreen" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><span class="logo"><i data-lucide="sparkles"></i></span>NannyCare Pro</div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-footer">
+        <div class="userbox">
+          <b id="userName">Administrator</b><br>
+          <span id="userRole">admin</span>
+        </div>
+        <button class="logout" onclick="logout()"><i data-lucide="log-out"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <button class="iconbtn mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')"><i data-lucide="menu"></i></button>
+        <div class="title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub">Live agency insights and operations.</p>
+        </div>
+        <div class="top-actions">
+          <button class="iconbtn" onclick="toggleTheme()" title="Dark mode"><i data-lucide="moon"></i></button>
+          <button class="btn secondary" onclick="exportExcel()"><i data-lucide="file-spreadsheet"></i> Excel</button>
+          <button class="btn secondary" onclick="exportPDF()"><i data-lucide="file-text"></i> PDF</button>
+          <button class="btn" onclick="openCreateForSection()"><i data-lucide="plus"></i> Add New</button>
+        </div>
+      </div>
+      <div id="content"></div>
+    </main>
+  </section>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="close" onclick="closeModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const SERVICE=["Day Nanny","Japa Nanny","24 Hr Live-in Nanny","Elder Care","Patient Care","Housekeeping","Cook"];
+const AVAIL=["Full Time","Part Time","Live-in"], NANNY_STATUS=["Available","Assigned","Inactive"], ASSIGN_STATUS=["Requested","Active","Released","Completed","Cancelled"];
+const SECTIONS=[
+  ["dashboard","Dashboard","layout-dashboard"],["nannies","Nannies","baby"],["clients","Clients","users"],["assignments","Assignments","clipboard-check"],["reports","Reports","bar-chart-3"],["settings","Settings","settings"]
+];
+const state={section:"dashboard",page:{nannies:1,clients:1,assignments:1},size:8,search:"",filters:{},cache:{nannies:[],clients:[],assignments:[]},charts:{}};
+const tokenKey="nannycare_token", themeKey="nannycare_theme";
+const byId=id=>document.getElementById(id);
+const esc=v=>(v??"").toString().replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const fmt=v=>v?new Date(v).toLocaleDateString():"—";
+const money=v=>v?Number(v).toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}):"—";
+function toast(msg){const t=byId("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function authHeaders(){return {"Content-Type":"application/json","Authorization":"Bearer "+localStorage.getItem(tokenKey)}}
+async function api(path,opt={}){const res=await fetch(path,{...opt,headers:{...authHeaders(),...(opt.headers||{})}}); if(res.status===401){logout();throw new Error("Session expired")} const data=await res.json().catch(()=>({})); if(!res.ok)throw new Error(data.error||"Request failed"); return data}
+function icon(name){return `<i data-lucide="${name}"></i>`}
+function hydrateIcons(){lucide.createIcons({attrs:{width:18,height:18}})}
+function setTheme(){document.documentElement.dataset.theme=localStorage.getItem(themeKey)||"light"}
+function toggleTheme(){localStorage.setItem(themeKey,document.documentElement.dataset.theme==="dark"?"light":"dark");setTheme();render()}
+setTheme();
+
+byId("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const data=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:byId("loginEmail").value,password:byId("loginPassword").value})}).then(r=>r.json().then(d=>{if(!r.ok)throw new Error(d.error);return d}));
+    localStorage.setItem(tokenKey,data.token); localStorage.setItem("nannycare_user",JSON.stringify(data.user)); startApp();
+  }catch(err){toast(err.message)}
+});
+function logout(){localStorage.removeItem(tokenKey);byId("appScreen").classList.add("hidden");byId("loginScreen").classList.remove("hidden");hydrateIcons()}
+function startApp(){
+  byId("loginScreen").classList.add("hidden"); byId("appScreen").classList.remove("hidden");
+  const u=JSON.parse(localStorage.getItem("nannycare_user")||"{}"); byId("userName").textContent=u.name||"Administrator"; byId("userRole").textContent=u.role||"admin";
+  renderNav(); render();
+}
+function renderNav(){
+  byId("nav").innerHTML=SECTIONS.map(([id,label,ic])=>`<button class="${state.section===id?"active":""}" onclick="go('${id}')">${icon(ic)} ${label}</button>`).join("");
+  hydrateIcons();
+}
+function go(sec){state.section=sec;state.search="";state.filters={};document.getElementById("sidebar").classList.remove("open");renderNav();render()}
+function title(t,s){byId("pageTitle").textContent=t;byId("pageSub").textContent=s}
+async function render(){
+  renderNav();
+  if(state.section==="dashboard")return renderDashboard();
+  if(state.section==="reports")return renderReports();
+  if(state.section==="settings")return renderSettings();
+  return renderModule(state.section);
+}
+function paramsFor(module){
+  const p=new URLSearchParams({page:state.page[module]||1,page_size:state.size});
+  if(state.search)p.set("search",state.search);
+  Object.entries(state.filters).forEach(([k,v])=>{if(v)p.set(k,v)});
+  return p.toString();
+}
+async function renderDashboard(){
+  title("Dashboard","Live agency insights and operations.");
+  byId("content").innerHTML=`<div class="grid stats" id="stats"></div>
+  <div class="grid dash2">
+    <div class="card"><h3>Monthly Assignments</h3><canvas id="monthlyChart"></canvas></div>
+    <div class="card"><h3>Service Categories</h3><canvas id="serviceChart"></canvas></div>
+    <div class="card"><h3>Recently Assigned Nannies</h3><div id="recentList" class="list"></div></div>
+  </div>
+  <div class="grid dash3">
+    <div class="card"><h3>Client Requests Trend</h3><canvas id="trendChart"></canvas></div>
+    <div class="card"><h3>Nanny Status Breakdown</h3><canvas id="statusChart"></canvas></div>
+  </div>`;
+  try{
+    const d=await api("/api/dashboard/stats");
+    const cards=[
+      ["Total Nannies",d.total_nannies,"baby"],["Available Nannies",d.available_nannies,"badge-check"],["Assigned Nannies",d.assigned_nannies,"user-check"],["Total Clients",d.total_clients,"users"],["Active Requests",d.active_requests,"bell"]
+    ];
+    byId("stats").innerHTML=cards.map(c=>`<div class="card stat">${icon(c[2])}<div class="label">${c[0]}</div><div class="value">${c[1]||0}</div></div>`).join("");
+    byId("recentList").innerHTML=(d.recent_assigned||[]).map(x=>`<div class="listitem"><div><b>${esc(x.nanny_name)}</b><div class="muted">${esc(x.client_name)} • ${fmt(x.start_date)}</div></div><span class="pill info">${esc(x.status)}</span></div>`).join("")||`<div class="muted">No recent assignments.</div>`;
+    chart("monthlyChart","bar",d.monthly_assignments.labels,d.monthly_assignments.values,"Assignments");
+    chart("serviceChart","doughnut",d.service_categories.labels,d.service_categories.values,"Services");
+    chart("trendChart","line",d.client_requests_trend.labels,d.client_requests_trend.values,"Requests");
+    chart("statusChart","bar",d.nanny_status_breakdown.labels,d.nanny_status_breakdown.values,"Nannies");
+    hydrateIcons();
+  }catch(e){byId("content").innerHTML=`<div class="card">${esc(e.message)}</div>`}
+}
+function chart(id,type,labels,values,label){
+  if(state.charts[id])state.charts[id].destroy();
+  state.charts[id]=new Chart(byId(id),{type,data:{labels,datasets:[{label,data:values,backgroundColor:["#7C3AED","#4F46E5","#16A34A","#D97706","#DC2626","#2563EB","#9333EA"],borderColor:"#7C3AED",borderWidth:2,tension:.35}]},options:{responsive:true,plugins:{legend:{display:type==="doughnut"}}}});
+}
+const schemas={
+ nannies:{
+  title:"Nannies",sub:"Manage nanny profiles, documents, availability and status.",endpoint:"/api/nannies",
+  columns:[["photo_url","Photo"],["full_name","Name"],["mobile","Mobile"],["city","City"],["service_category","Service"],["availability","Availability"],["expected_salary","Salary"],["status","Status"]],
+  filters:[["city","City"],["service_category","Service",SERVICE],["status","Status",NANNY_STATUS]],
+  fields:[
+    ["photo_data","Photo Upload","file","image"],["full_name","Full Name","text","",true],["mobile","Mobile Number","tel","",true],["email","Email","email"],["address","Address","textarea","span2"],["city","City","text","",true],["pincode","Pincode","text"],["date_of_birth","Date of Birth","date"],["gender","Gender","select",["Female","Male","Other"]],["experience","Experience","text"],["service_category","Service Category","select",SERVICE,true],["expected_salary","Expected Salary","number"],["preferred_location","Preferred Location","text"],["availability","Availability","select",AVAIL,true],["aadhaar_data","Aadhaar Upload","file"],["resume_data","Resume Upload","file"],["notes","Notes","textarea","span2"],["status","Status","select",NANNY_STATUS,true]
+  ]
+ },
+ clients:{
+  title:"Clients",sub:"Track family requirements, requests and assigned nannies.",endpoint:"/api/clients",
+  columns:[["client_name","Client"],["mobile","Mobile"],["city","City"],["service_required","Service"],["required_date","Required Date"],["budget","Budget"],["assigned_nanny_id","Assigned Nanny"],["assignment_status","Status"]],
+  filters:[["city","City"],["service_required","Service",SERVICE],["assignment_status","Status",ASSIGN_STATUS]],
+  fields:[
+    ["client_name","Client Name","text","",true],["mobile","Mobile Number","tel","",true],["email","Email","email"],["address","Address","textarea","span2"],["city","City","text","",true],["pincode","Pincode","text"],["service_required","Service Required","select",SERVICE,true],["child_patient_age","Child/Patient Age","text"],["family_members","Family Members","number"],["working_hours","Working Hours","text"],["budget","Budget","number"],["required_date","Required Date","date"],["special_instructions","Special Instructions","textarea","span2"],["assigned_nanny_id","Assigned Nanny","nannyselect"],["assignment_status","Assignment Status","select",ASSIGN_STATUS],["notes","Notes","textarea","span2"]
+  ]
+ },
+ assignments:{
+  title:"Assignments",sub:"Assign, reassign, release and audit nanny placements.",endpoint:"/api/assignments",
+  columns:[["client_id","Client"],["nanny_id","Nanny"],["service_category","Service"],["start_date","Start"],["end_date","End"],["salary","Salary"],["status","Status"],["created_at","Created"]],
+  filters:[["service_category","Service",SERVICE],["status","Status",ASSIGN_STATUS]],
+  fields:[
+    ["client_id","Client","clientselect","",true],["nanny_id","Nanny","nannyselect","",true],["service_category","Service Category","select",SERVICE,true],["start_date","Start Date","date","",true],["end_date","End Date","date"],["working_hours","Working Hours","text"],["salary","Salary","number"],["status","Status","select",ASSIGN_STATUS,true],["notes","Notes","textarea","span2"]
+  ]
+ }
+};
+async function renderModule(module){
+  const s=schemas[module]; title(s.title,s.sub);
+  byId("content").innerHTML=`<div class="card"><div class="toolbar">
+    <div class="filters">
+      <div class="field">${icon("search")}<input class="input" placeholder="Search name, city, service or status..." value="${esc(state.search)}" oninput="state.search=this.value;state.page['${module}']=1;debouncedRender()"></div>
+      ${s.filters.map(f=>filterHtml(module,f)).join("")}
+    </div>
+    <div class="filters"><button class="btn secondary" onclick="loadModule('${module}')">${icon("refresh-cw")} Refresh</button><button class="btn" onclick="openForm('${module}')">${icon("plus")} Add ${s.title.slice(0,-1)}</button></div>
+  </div><div id="moduleBody" class="tablewrap"></div><div id="pager" class="pager"></div></div>`;
+  hydrateIcons(); await loadModule(module);
+}
+function filterHtml(module,f){
+  const [key,label,opts]=f;
+  if(opts)return `<select class="select" onchange="state.filters['${key}']=this.value;state.page['${module}']=1;renderModule('${module}')"><option value="">${label}: All</option>${opts.map(o=>`<option ${state.filters[key]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  return `<input class="input" style="max-width:150px" placeholder="${label}" value="${esc(state.filters[key]||"")}" oninput="state.filters['${key}']=this.value;state.page['${module}']=1;debouncedRender()">`;
+}
+let debTimer; function debouncedRender(){clearTimeout(debTimer);debTimer=setTimeout(()=>renderModule(state.section),350)}
+async function loadModule(module){
+  const s=schemas[module]; const data=await api(`${s.endpoint}?${paramsFor(module)}`); state.cache[module]=data.items||[];
+  const rows=state.cache[module].map(r=>`<tr>${s.columns.map(c=>cell(module,r,c[0])).join("")}<td><div class="actions">${rowActions(module,r)}</div></td></tr>`).join("");
+  byId("moduleBody").innerHTML=`<table><thead><tr>${s.columns.map(c=>`<th>${c[1]}</th>`).join("")}<th>Actions</th></tr></thead><tbody>${rows||`<tr><td colspan="${s.columns.length+1}" class="muted">No records found.</td></tr>`}</tbody></table>`;
+  const total=data.total||0, pages=Math.max(1,Math.ceil(total/state.size)), p=state.page[module]||1;
+  byId("pager").innerHTML=`<button onclick="state.page['${module}']=Math.max(1,${p}-1);loadModule('${module}')">Prev</button><span class="muted">Page ${p} of ${pages} • ${total} records</span><button onclick="state.page['${module}']=Math.min(${pages},${p}+1);loadModule('${module}')">Next</button>`;
+  hydrateIcons();
+}
+function cell(module,r,key){
+  let v=r[key];
+  if(key==="photo_url")return `<td>${v?`<img class="avatar" src="${v}" alt="Photo">`:`<span class="pill">No Photo</span>`}</td>`;
+  if(key==="assigned_nanny_id"||key==="nanny_id")v=nannyName(v);
+  if(key==="client_id")v=clientName(v);
+  if(key.includes("date")||key==="created_at"||key==="start_date"||key==="end_date")v=fmt(v);
+  if(key==="expected_salary"||key==="budget"||key==="salary")v=money(v);
+  if(key==="status"||key==="assignment_status")return `<td><span class="pill ${pillClass(v)}">${esc(v||"—")}</span></td>`;
+  if(key==="mobile")return `<td><b>${esc(v)}</b><br><span class="actions"><a class="pill good" href="tel:${esc(v)}">${icon("phone")} Call</a><a class="pill info" target="_blank" href="https://wa.me/${String(v||"").replace(/\D/g,"")}">${icon("message-circle")} WhatsApp</a></span></td>`;
+  return `<td>${esc(v||"—")}</td>`;
+}
+function pillClass(v){return v==="Available"||v==="Active"||v==="Completed"?"good":v==="Assigned"||v==="Requested"?"info":v==="Inactive"||v==="Cancelled"?"bad":"warn"}
+function nannyName(id){return (state.cache.nannies.find(n=>n.id===id)||{}).full_name||"—"}
+function clientName(id){return (state.cache.clients.find(c=>c.id===id)||{}).client_name||"—"}
+function rowActions(module,r){
+  let a=`<button class="btn small secondary" onclick="openView('${module}','${r.id}')">${icon("eye")}</button><button class="btn small secondary" onclick="openForm('${module}','${r.id}')">${icon("pencil")}</button><button class="btn small danger" onclick="removeRecord('${module}','${r.id}')">${icon("trash-2")}</button>`;
+  if(module==="assignments"&&r.status==="Active")a+=`<button class="btn small" onclick="releaseAssignment('${r.id}')">${icon("unlock")} Release</button>`;
+  if(module==="assignments")a+=`<button class="btn small secondary" onclick="openReassign('${r.id}')">${icon("repeat")} Reassign</button>`;
+  return a;
+}
+async function ensureLookups(){if(!state.cache.nannies.length)state.cache.nannies=(await api("/api/nannies?page_size=200")).items||[]; if(!state.cache.clients.length)state.cache.clients=(await api("/api/clients?page_size=200")).items||[]}
+async function openForm(module,id=null){
+  await ensureLookups(); const s=schemas[module]; const rec=id?(state.cache[module].find(x=>x.id===id)||await api(`${s.endpoint}/${id}`)):{};
+  byId("modalTitle").textContent=(id?"Edit ":"Add ")+s.title.slice(0,-1);
+  byId("modalBody").innerHTML=`<form id="recordForm"><div class="formgrid">${s.fields.map(f=>fieldHtml(f,rec)).join("")}</div><div class="modal-foot"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" type="submit">${icon("save")} Save</button></div></form>`;
+  byId("recordForm").onsubmit=async e=>{e.preventDefault();await saveRecord(module,id,new FormData(e.target))};
+  showModal(); hydrateIcons();
+}
+function fieldHtml(f,rec){
+  const [name,label,type,extra,req]=f, cls=(extra==="span2"||type==="textarea")?"span2":"", val=rec[name]??"";
+  let input="";
+  if(type==="textarea")input=`<textarea name="${name}" ${req?"required":""}>${esc(val)}</textarea>`;
+  else if(type==="select")input=`<select class="select" name="${name}" ${req?"required":""}><option value="">Select</option>${extra.map(o=>`<option ${val===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  else if(type==="nannyselect")input=`<select class="select" name="${name}" ${req?"required":""}><option value="">Select Nanny</option>${state.cache.nannies.map(n=>`<option value="${n.id}" ${val===n.id?"selected":""}>${esc(n.full_name)} (${esc(n.status)})</option>`).join("")}</select>`;
+  else if(type==="clientselect")input=`<select class="select" name="${name}" ${req?"required":""}><option value="">Select Client</option>${state.cache.clients.map(c=>`<option value="${c.id}" ${val===c.id?"selected":""}>${esc(c.client_name)} - ${esc(c.service_required)}</option>`).join("")}</select>`;
+  else if(type==="file")input=`<input class="input" type="file" accept="${extra==="image"?"image/*":".pdf,.jpg,.jpeg,.png"}" onchange="handleFile(this,'${name}')"><input type="hidden" name="${name}"><small class="muted">${extra==="image"?"Image is resized to 200x200 before upload.":"Document is uploaded as Base64."}</small>`;
+  else input=`<input class="input" name="${name}" type="${type}" value="${esc(val)}" ${req?"required":""}>`;
+  return `<div class="${cls}"><label>${label}${req?" *":""}</label>${input}</div>`;
+}
+async function handleFile(inp,name){
+  const file=inp.files[0]; if(!file)return; let data;
+  if(file.type.startsWith("image/"))data=await resizeImage(file,200,200); else data=await readFile(file);
+  inp.parentElement.querySelector(`input[type=hidden][name="${name}"]`).value=data;
+}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+function resizeImage(file,w,h){
+  return new Promise((resolve,reject)=>{const img=new Image();const r=new FileReader();r.onload=e=>{img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);const ratio=Math.max(w/img.width,h/img.height),nw=img.width*ratio,nh=img.height*ratio;ctx.drawImage(img,(w-nw)/2,(h-nh)/2,nw,nh);resolve(c.toDataURL("image/jpeg",.86))};img.src=e.target.result};r.onerror=reject;r.readAsDataURL(file)})}
+async function saveRecord(module,id,fd){
+  const obj={}; fd.forEach((v,k)=>{if(v!==""&&v!==null)obj[k]=v});
+  if(module==="assignments"&&!id){await api("/api/assignments/assign",{method:"POST",body:JSON.stringify(obj)})}
+  else await api(`${schemas[module].endpoint}${id?"/"+id:""}`,{method:id?"PUT":"POST",body:JSON.stringify(obj)});
+  closeModal(); toast("Saved successfully"); state.cache.nannies=[];state.cache.clients=[]; await renderModule(module);
+}
+async function openView(module,id){
+  const s=schemas[module]; const r=await api(`${s.endpoint}/${id}`);
+  byId("modalTitle").textContent=s.title.slice(0,-1)+" Details";
+  const fields=Object.entries(r).filter(([k])=>!["documents"].includes(k)).map(([k,v])=>`<div class="detail"><b>${esc(k.replaceAll("_"," ").toUpperCase())}</b>${esc(formatValue(k,v))}</div>`).join("");
+  const docs=(r.documents||[]).map(d=>`<a class="btn small secondary" target="_blank" href="${d.content_data}" download>${icon("paperclip")} ${esc(d.document_type)}</a>`).join(" ");
+  byId("modalBody").innerHTML=`<div class="detailgrid">${fields}</div><h3>Documents</h3><div class="actions">${docs||'<span class="muted">No documents uploaded.</span>'}</div><div class="modal-foot"><button class="btn secondary" onclick="closeModal()">Close</button></div>`;
+  showModal(); hydrateIcons();
+}
+function formatValue(k,v){if(k==="nanny_id"||k==="assigned_nanny_id")return nannyName(v); if(k==="client_id")return clientName(v); if(k.includes("date")||k==="created_at")return fmt(v); return v??"—"}
+async function removeRecord(module,id){if(!confirm("Delete this record?"))return; await api(`${schemas[module].endpoint}/${id}`,{method:"DELETE"}); toast("Deleted"); renderModule(module)}
+async function releaseAssignment(id){if(!confirm("Release this nanny from assignment?"))return; await api(`/api/assignments/${id}/release`,{method:"POST",body:JSON.stringify({notes:"Released from SPA"})}); toast("Assignment released"); state.cache.nannies=[];state.cache.clients=[]; renderModule("assignments")}
+async function openReassign(id){
+  await ensureLookups(); const r=state.cache.assignments.find(x=>x.id===id)||await api(`/api/assignments/${id}`);
+  byId("modalTitle").textContent="Reassign Nanny";
+  byId("modalBody").innerHTML=`<form id="reassignForm"><div class="formgrid"><div><label>New Nanny</label><select name="nanny_id" class="select" required>${state.cache.nannies.map(n=>`<option value="${n.id}">${esc(n.full_name)} (${esc(n.status)})</option>`).join("")}</select></div><div><label>Start Date</label><input class="input" name="start_date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="span2"><label>Notes</label><textarea name="notes">Reassigned from ${nannyName(r.nanny_id)}</textarea></div></div><div class="modal-foot"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Reassign</button></div></form>`;
+  byId("reassignForm").onsubmit=async e=>{e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));await api(`/api/assignments/${id}/reassign`,{method:"POST",body:JSON.stringify(obj)});closeModal();toast("Reassigned");state.cache.nannies=[];renderModule("assignments")};
+  showModal();
+}
+function showModal(){byId("modalBackdrop").classList.add("show")} function closeModal(){byId("modalBackdrop").classList.remove("show");byId("modalBody").innerHTML=""}
+function openCreateForSection(){if(["nannies","clients","assignments"].includes(state.section))openForm(state.section);else if(state.section==="dashboard")go("nannies");else toast("Use module pages to add records")}
+async function renderReports(){
+  title("Reports","Operational summaries, activity logs and exports.");
+  const r=await api("/api/reports/summary");
+  byId("content").innerHTML=`<div class="grid stats">
+    <div class="card stat"><div class="label">Revenue Pipeline</div><div class="value">${money(r.revenue_pipeline)}</div></div>
+    <div class="card stat"><div class="label">Completed Assignments</div><div class="value">${r.completed_assignments}</div></div>
+    <div class="card stat"><div class="label">Open Requests</div><div class="value">${r.open_requests}</div></div>
+    <div class="card stat"><div class="label">Inactive Nannies</div><div class="value">${r.inactive_nannies}</div></div>
+    <div class="card stat"><div class="label">Documented Profiles</div><div class="value">${r.documented_profiles}</div></div>
+  </div><div class="card"><h3>Activity Logs</h3><div class="tablewrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody>${(r.activity_logs||[]).map(x=>`<tr><td>${fmt(x.created_at)}</td><td>${esc(x.user_email)}</td><td>${esc(x.action)}</td><td>${esc(x.entity_type)}</td><td>${esc(x.details)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function renderSettings(){
+  title("Settings","Security, theme and user preferences.");
+  const u=JSON.parse(localStorage.getItem("nannycare_user")||"{}");
+  byId("content").innerHTML=`<div class="card"><h3>Account</h3><div class="detailgrid"><div class="detail"><b>Name</b>${esc(u.name)}</div><div class="detail"><b>Email</b>${esc(u.email)}</div><div class="detail"><b>Role</b>${esc(u.role)}</div><div class="detail"><b>Theme</b>${document.documentElement.dataset.theme}</div></div><br><button class="btn" onclick="toggleTheme()">${icon("moon")} Toggle Dark Mode</button></div>`;
+  hydrateIcons();
+}
+function currentRows(){return state.cache[state.section]||[]}
+function exportExcel(){
+  const rows=currentRows(); if(!rows.length){toast("Load a data module before export");return}
+  const cols=Object.keys(rows[0]); const csv=[cols.join("\t"),...rows.map(r=>cols.map(c=>String(r[c]??"").replace(/\t/g," ")).join("\t"))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"application/vnd.ms-excel"}));a.download=`nannycare-${state.section}.xls`;a.click();
+}
+function exportPDF(){
+  const rows=currentRows(); if(!rows.length){toast("Load a data module before export");return}
+  const html=`<html><head><title>NannyCare Pro Report</title><style>body{font-family:Inter,Arial;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:8px;font-size:12px}h1{color:#4F46E5}</style></head><body><h1>NannyCare Pro - ${state.section}</h1>${byId("moduleBody")?.innerHTML||""}</body></html>`;
+  const w=window.open("","_blank");w.document.write(html);w.document.close();w.print();
+}
+if(localStorage.getItem(tokenKey))startApp(); else hydrateIcons();
+</script>
+</body>
+</html>
